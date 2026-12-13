@@ -90,6 +90,7 @@ def home():
         has_older=has_older
     )
 
+
 @app.route("/login", methods=["GET", "POST"])
 def login():
     if "user_id" in session:
