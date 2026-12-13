@@ -19,7 +19,7 @@ services:
   db:
     build: ./services/postgres
     volumes:
-      - postgres_data_prod:/var/lib/postgresql/data/
+      - ${PROD_DB_DATA:-postgres_data_prod}:/var/lib/postgresql/data/
       - ./services/postgres/schema.sql:/docker-entrypoint-initdb.d/01.sql:ro
     env_file:
       - ./.env.prod.db
