@@ -7,7 +7,7 @@ from flask import (
 )
 from flask_sqlalchemy import SQLAlchemy
 from sqlalchemy import text
-from werkzeug.security import check_password_hash
+from werkzeug.security import check_password_hash, generate_password_hash
 
 
 app = Flask(__name__)
@@ -133,3 +133,56 @@ def login():
 def logout():
     session.clear()
     return redirect(url_for("home"))
+
+
+@app.route("/create_account", methods=["GET", "POST"])
+def create_account():
+    if "user_id" in session:
+        return redirect(url_for("home"))
+
+    error = None
+
+    if request.method == "POST":
+        username = request.form.get("username", "").strip()
+        password = request.form.get("password", "")
+        confirm = request.form.get("confirm_password", "")
+
+        if not username or not password:
+            error = "Username and password are required."
+
+        elif password != confirm:
+            error = "Passwords do not match."
+
+        else:
+            user_id = db.session.execute(
+                text("""
+                    INSERT INTO users (screen_name)
+                    VALUES (:username)
+                    ON CONFLICT (screen_name) DO NOTHING
+                    RETURNING id_users
+                """),
+                {"username": username}
+            ).scalar()
+
+            if user_id is None:
+                db.session.rollback()
+                error = "Username already exists."
+
+            else:
+                db.session.execute(
+                    text("""
+                        INSERT INTO credentials
+                            (id_users, password_hash)
+                        VALUES (:user_id, :password_hash)
+                    """),
+                    {
+                        "user_id": user_id,
+                        "password_hash": generate_password_hash(password)
+                    }
+                )
+
+                db.session.commit()
+
+                return redirect(url_for("login"))
+
+    return render_template("create_account.html", error=error)
