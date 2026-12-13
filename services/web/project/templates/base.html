@@ -3,8 +3,9 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>{% block title %}Twitter Clone{% endblock %}</title>
-
+    <title>{% block title %}Twitter COVID Data{% endblock %}</title>
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    
     <style>
         body {
             font-family: Arial, sans-serif;
@@ -43,6 +44,147 @@
         .pagination {
             padding: 20px 0;
         }
+
+
+        body {
+            font-family: 'Nunito', sans-serif;
+            background: #C5DFEF;
+            color: #B8CBDC;
+            min-height: 100vh;
+            line-height: 1.6;
+        }
+
+        h1, h2, h3 {
+            color: #122E43;
+            font-weight: 800;
+            letter-spacing: -0.5px;
+        }
+
+        a {
+            color: #174F73;
+            font-weight: 700;
+            text-decoration: none;
+            transition: color 0.2s ease;
+        }
+
+        a:hover {
+            color: #0B3048;
+            text-decoration: underline;
+        }
+
+        nav {
+            border-bottom: 1px solid #82B1C7;
+            padding-bottom: 15px;
+        }
+
+        /* Tweet cards */
+        .tweet {
+            background: rgba(255, 255, 255, 0.32);
+            border: 1px solid rgba(255, 255, 255, 0.65);
+            border-radius: 18px;
+            padding: 20px;
+            margin-bottom: 14px;
+            box-shadow: 0 4px 16px rgba(30, 70, 100, 0.06);
+            color: #182C3B;
+            overflow-wrap: anywhere;
+            transition: background 0.2s ease;
+        }
+
+        .tweet:hover {
+            background: rgba(255, 255, 255, 0.48);
+        }
+
+        .tweet strong,
+        .tweet b {
+            color: #153F5B;
+            font-weight: 800;
+        }
+
+        .tweet p {
+            color: #182C3B;
+            line-height: 1.6;
+        }
+
+        .timestamp {
+            color: #40596A;
+            font-size: 0.85em;
+            font-weight: 600;
+        }
+
+        /* Pagination */
+        .pagination {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            width: 100%;
+            margin-top: 24px;
+            margin-bottom: 30px;
+        }
+
+        .pagination .newer {
+            margin-right: auto;
+        }
+
+        .pagination .older {
+            margin-left: auto;
+            margin-right: 0;
+        }
+
+        /* Login, registration and search forms */
+        input, button, select, textarea {
+            font-family: inherit;
+            font-size: inherit;
+        }
+
+        input, select, textarea {
+            background: rgba(255, 255, 255, 0.55);
+            color: #182C3B;
+            border: 1px solid #82B1C7;
+            border-radius: 10px;
+            padding: 10px 14px;
+            box-sizing: border-box;
+        }
+
+        input::placeholder,
+        textarea::placeholder {
+            color: #40596A;
+        }
+
+        input:focus,
+        textarea:focus,
+        select:focus {
+            outline: 2px solid #174F73;
+            outline-offset: 2px;
+        }
+
+        button,
+        input[type="submit"] {
+            background: #174F73;
+            color: #FFFFFF;
+            border: none;
+            border-radius: 10px;
+            padding: 10px 20px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: background 0.2s ease;
+        }
+
+        button:hover,
+        input[type="submit"]:hover {
+            background: #0B3048;
+        }
+
+        label {
+            color: #153F5B;
+            font-weight: 700;
+        }
+
+        a:focus-visible,
+        button:focus-visible {
+            outline: 2px solid #174F73;
+            outline-offset: 3px;
+        }
+
     </style>
 </head>
 
