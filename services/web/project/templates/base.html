@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -5,52 +6,15 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>{% block title %}Twitter Clone{% endblock %}</title>
     <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    
+
     <style>
         body {
-            font-family: Arial, sans-serif;
-            max-width: 700px;
-            margin: 30px auto;
-            padding: 0 15px;
-            background: #f5f8fa;
-            color: #17202a;
-        }
-
-        nav {
-            padding: 15px 0;
-            border-bottom: 1px solid #ccc;
-        }
-
-        a {
-            color: #1d9bf0;
-            text-decoration: none;
-            margin-right: 15px;
-        }
-
-        .tweet {
-            background: white;
-            border: 1px solid #ddd;
-            border-radius: 8px;
-            padding: 15px;
-            margin-bottom: 10px;
-            overflow-wrap: anywhere;
-        }
-
-        .timestamp {
-            color: #657786;
-            font-size: 13px;
-        }
-
-        .pagination {
-            padding: 20px 0;
-        }
-
-
-        body {
             font-family: 'Nunito', sans-serif;
+            max-width: 900px;
+            margin: 30px auto;
+            padding: 0 20px;
             background: #C5DFEF;
-            color: #B8CBDC;
-            min-height: 100vh;
+            color: #182C3B;
             line-height: 1.6;
         }
 
@@ -64,7 +28,6 @@
             color: #174F73;
             font-weight: 700;
             text-decoration: none;
-            transition: color 0.2s ease;
         }
 
         a:hover {
@@ -72,12 +35,34 @@
             text-decoration: underline;
         }
 
+        /* Navigation */
+
         nav {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 15px;
+            padding: 15px 0;
             border-bottom: 1px solid #82B1C7;
-            padding-bottom: 15px;
+        }
+
+        .nav-left {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 22px;
+        }
+
+        .nav-right {
+            margin-left: auto;
+            color: #40596A;
+            font-size: 0.85em;
+            font-weight: 600;
         }
 
         /* Tweet cards */
+
         .tweet {
             background: rgba(255, 255, 255, 0.32);
             border: 1px solid rgba(255, 255, 255, 0.65);
@@ -85,7 +70,6 @@
             padding: 20px;
             margin-bottom: 14px;
             box-shadow: 0 4px 16px rgba(30, 70, 100, 0.06);
-            color: #182C3B;
             overflow-wrap: anywhere;
             transition: background 0.2s ease;
         }
@@ -94,15 +78,9 @@
             background: rgba(255, 255, 255, 0.48);
         }
 
-        .tweet strong,
-        .tweet b {
+        .tweet strong {
             color: #153F5B;
             font-weight: 800;
-        }
-
-        .tweet p {
-            color: #182C3B;
-            line-height: 1.6;
         }
 
         .timestamp {
@@ -112,13 +90,13 @@
         }
 
         /* Pagination */
+
         .pagination {
             display: flex;
             justify-content: space-between;
             align-items: center;
-            width: 100%;
-            margin-top: 24px;
-            margin-bottom: 30px;
+            gap: 20px;
+            padding: 24px 0;
         }
 
         .pagination .newer {
@@ -127,22 +105,23 @@
 
         .pagination .older {
             margin-left: auto;
-            margin-right: 0;
         }
 
-        /* Login, registration and search forms */
-        input, button, select, textarea {
+        /* Forms */
+
+        input, textarea, button {
             font-family: inherit;
             font-size: inherit;
         }
 
-        input, select, textarea {
+        input, textarea {
             background: rgba(255, 255, 255, 0.55);
             color: #182C3B;
             border: 1px solid #82B1C7;
             border-radius: 10px;
             padding: 10px 14px;
             box-sizing: border-box;
+            max-width: 100%;
         }
 
         input::placeholder,
@@ -150,15 +129,7 @@
             color: #40596A;
         }
 
-        input:focus,
-        textarea:focus,
-        select:focus {
-            outline: 2px solid #174F73;
-            outline-offset: 2px;
-        }
-
-        button,
-        input[type="submit"] {
+        button {
             background: #174F73;
             color: #FFFFFF;
             border: none;
@@ -169,8 +140,7 @@
             transition: background 0.2s ease;
         }
 
-        button:hover,
-        input[type="submit"]:hover {
+        button:hover {
             background: #0B3048;
         }
 
@@ -179,10 +149,27 @@
             font-weight: 700;
         }
 
-        a:focus-visible,
-        button:focus-visible {
+        input:focus,
+        textarea:focus,
+        button:focus-visible,
+        a:focus-visible {
             outline: 2px solid #174F73;
             outline-offset: 3px;
+        }
+
+        /* Error messages */
+
+        p[style*="color: red"] {
+            color: #9B2020 !important;
+            font-weight: 700;
+        }
+
+        /* Search highlights */
+
+        mark {
+            background: #FFE49A;
+            color: #182C3B;
+            border-radius: 3px;
         }
 
     </style>
@@ -190,17 +177,27 @@
 
 <body>
     <nav>
-        <a href="{{ url_for('home') }}">Home</a>
-        <a href="{{ url_for('search') }}">Search</a>
+        <div class="nav-left">
+            <a href="{{ url_for('home') }}">Home</a>
+            <a href="{{ url_for('search') }}">Search</a>
+
+            {% if session.get('user_id') %}
+                <a href="{{ url_for('create_message') }}">Create Message</a>
+                <a href="{{ url_for('logout') }}">Logout</a>
+            {% else %}
+                <a href="{{ url_for('login') }}">Login</a>
+                <a href="{{ url_for('create_account') }}">Create Account</a>
+            {% endif %}
+        </div>
+
         {% if session.get('user_id') %}
-            <span>Logged in as @{{ session.username }}</span>
-            <a href="{{ url_for('create_message') }}">Create Message</a>
-            <a href="{{ url_for('logout') }}">Logout</a>
-        {% else %}
-            <a href="{{ url_for('login') }}">Login</a>
-            <a href="{{ url_for('create_account') }}">Create Account</a>
+            <div class="nav-right">
+                Logged in as @{{ session.username }}
+            </div>
         {% endif %}
     </nav>
+
     {% block content %}{% endblock %}
 </body>
 </html>
+
