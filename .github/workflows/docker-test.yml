@@ -1,0 +1,48 @@
+name: Docker Tests
+
+on: [push, pull_request]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+
+    strategy:
+      matrix:
+        include:
+          - environment: development
+            compose_file: docker-compose.yml
+            database: hello_flask_dev
+          - environment: production
+            compose_file: docker-compose.prod.yml
+            database: hello_flask_prod
+
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Create test environment file
+        run: |
+          echo "POSTGRES_USER=hello_flask" > .env.prod.db
+          echo "POSTGRES_PASSWORD=hello_flask" >> .env.prod.db
+          echo "POSTGRES_DB=hello_flask_prod" >> .env.prod.db
+
+      - name: Build containers
+        run: docker compose -f ${{ matrix.compose_file }} build
+
+      - name: Start containers
+        run: docker compose -f ${{ matrix.compose_file }} up -d
+
+      - name: Test website
+        run: |
+          curl --fail --retry 15 --retry-all-errors --retry-delay 2 --max-time 5 http://localhost:2588/
+
+      - name: Test database
+        run: |
+          docker compose -f ${{ matrix.compose_file }} exec -T db psql -U hello_flask -d ${{ matrix.database }} -v ON_ERROR_STOP=1 -c "SELECT 1;"
+
+      - name: Show logs if tests fail
+        if: failure()
+        run: docker compose -f ${{ matrix.compose_file }} logs
+
+      - name: Stop containers
+        if: always()
+        run: docker compose -f ${{ matrix.compose_file }} down
