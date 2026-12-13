@@ -24,6 +24,7 @@ jobs:
           echo "POSTGRES_USER=hello_flask" > .env.prod.db
           echo "POSTGRES_PASSWORD=hello_flask" >> .env.prod.db
           echo "POSTGRES_DB=hello_flask_prod" >> .env.prod.db
+                    python3 -c 'import secrets; print("SECRET_KEY=" + secrets.token_hex(32))' > .env.secret
 
       - name: Build containers
         run: docker compose -f ${{ matrix.compose_file }} build

@@ -1,12 +1,21 @@
+import os
 from datetime import datetime
 
-from flask import Flask, render_template, request, abort
+from flask import (
+    Flask, render_template, request, abort,
+    session, redirect, url_for
+)
 from flask_sqlalchemy import SQLAlchemy
 from sqlalchemy import text
+from werkzeug.security import check_password_hash
 
 
 app = Flask(__name__)
 app.config.from_object("project.config.Config")
+app.config["SECRET_KEY"] = os.environ["SECRET_KEY"]
+app.config["SESSION_COOKIE_HTTPONLY"] = True
+app.config["SESSION_COOKIE_SAMESITE"] = "Lax"
+
 db = SQLAlchemy(app)
 
 
@@ -80,3 +89,40 @@ def home():
         has_newer=has_newer,
         has_older=has_older
     )
+
+@app.route("/login", methods=["GET", "POST"])
+def login():
+    if "user_id" in session:
+        return redirect(url_for("home"))
+
+    error = None
+
+    if request.method == "POST":
+        username = request.form.get("username", "").strip()
+        password = request.form.get("password", "")
+
+        query = text("""
+            SELECT u.id_users, u.screen_name,
+                   c.password_hash
+            FROM users u
+            JOIN credentials c
+                ON u.id_users = c.id_users
+            WHERE u.screen_name = :username
+        """)
+
+        user = db.session.execute(
+            query, {"username": username}
+        ).mappings().first()
+
+        if user and check_password_hash(
+            user["password_hash"], password
+        ):
+            session.clear()
+            session["user_id"] = user["id_users"]
+            session["username"] = user["screen_name"]
+
+            return redirect(url_for("home"))
+
+        error = "Invalid username or password."
+
+    return render_template("login.html", error=error)

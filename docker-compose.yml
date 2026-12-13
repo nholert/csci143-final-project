@@ -10,6 +10,7 @@ services:
       - 2588:5000
     env_file:
       - ./.env.dev
+      - ./.env.secret
     depends_on:
       - db
   db:

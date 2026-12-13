@@ -49,8 +49,13 @@
 <body>
     <nav>
         <a href="{{ url_for('home') }}">Home</a>
-    </nav>
 
+        {% if session.get('user_id') %}
+            <span>Logged in as @{{ session.username }}</span>
+        {% else %}
+            <a href="{{ url_for('login') }}">Login</a>
+        {% endif %}
+    </nav>
     {% block content %}{% endblock %}
 </body>
 </html>
