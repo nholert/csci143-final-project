@@ -1,6 +1,6 @@
 import os
 from datetime import datetime
-
+import re
 import secrets
 from markupsafe import Markup, escape
 from flask import (
@@ -303,10 +303,59 @@ def search():
             tweet["highlighted"] = Markup(highlighted)
             tweets.append(tweet)
 
+    suggestion = None
+
+    if q and page == 1:
+        suggestion = suggest_query(q)
+
     return render_template(
         "search.html",
         q=q,
         tweets=tweets,
         page=page,
-        has_next=has_next
+        has_next=has_next,
+        suggestion=suggestion
     )
+
+
+def suggest_query(q):
+    def correct_word(match):
+        original = match.group(0)
+        word = original.lower()
+
+        candidates = db.session.execute(
+            text("""
+                SELECT word, ndoc,
+                       similarity(word, :word) AS score
+                FROM search_words
+                WHERE word % :word
+                ORDER BY word <-> :word
+                LIMIT 10
+            """),
+            {"word": word}
+        ).mappings().all()
+
+        if not candidates:
+            return original
+
+        best = max(
+            candidates,
+            key=lambda row: (row["score"], row["ndoc"])
+        )
+
+        if best["word"] == word:
+            return original
+
+        return best["word"]
+
+    corrected = re.sub(
+        r"\b[^\W\d_]{3,40}\b",
+        correct_word,
+        q,
+        count=10
+    )
+
+    if corrected != q:
+        return corrected
+
+    return None

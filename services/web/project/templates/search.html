@@ -21,6 +21,14 @@
 {% if q %}
     <h3>Results for "{{ q }}"</h3>
 
+    {% if suggestion %}
+        <p>
+            Did you mean:
+            <a href="{{ url_for('search', q=suggestion) }}">
+                <strong>{{ suggestion }}</strong>
+            </a>?
+        </p>
+    {% endif %}
     {% for tweet in tweets %}
 
         <div class="tweet">

@@ -37,3 +37,21 @@ ON tweets
 USING rum (
     to_tsvector('english', text) rum_tsvector_ops
 );
+
+-- For Task 7: Spelling suggestions
+CREATE EXTENSION IF NOT EXISTS pg_trgm;
+
+CREATE MATERIALIZED VIEW search_words AS
+SELECT word, ndoc
+FROM ts_stat(
+    'SELECT to_tsvector(''simple'', text) FROM tweets'
+)
+WHERE ndoc >= 3
+  AND word ~ '^[[:alpha:]]+$';
+
+CREATE UNIQUE INDEX search_words_word_idx
+ON search_words (word);
+
+CREATE INDEX search_words_trgm_idx
+ON search_words
+USING gist (word gist_trgm_ops);

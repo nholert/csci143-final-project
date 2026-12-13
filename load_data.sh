@@ -137,6 +137,9 @@ COMMIT;
 ANALYZE users;
 ANALYZE tweets;
 
+REFRESH MATERIALIZED VIEW search_words;
+ANALYZE search_words;
+
 SELECT COUNT(*) AS total_users FROM users;
 SELECT COUNT(*) AS total_tweets FROM tweets;
 SQL
