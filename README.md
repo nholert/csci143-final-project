@@ -1,88 +1,44 @@
-# Flask on Docker ![Build Status](https://github.com/nholert/flask-on-docker/actions/workflows/build.yml/badge.svg)
+# Twitter Clone — CSCI 143 Final Project
 
 ## Overview
 
-This repo contains a Flask web app that lets users upload images and access those images through the browser. It also serves static files and includes separate development and production environments. Docker Compose is used to run the application alongside PostgreSQL, with Gunicorn and Nginx added for the production setup.
+This project is a Twitter clone built using Flask, PostgreSQL, and Docker. Users can browse historical tweets, create accounts, log in, publish tweets, and search for tweets with ranked results and spelling suggestions.
 
-## Demo
+The production database contains approximately 2 million tweets. Database indexes, including RUM and B-tree indexes, are used to optimize search and tweet retrieval. The website features a custom interface with Nunito typography and semi-transparent tweet cards.
 
-![Application Demo](flask-docker.gif)
-
-## Build Instructions
+## How to Run
 
 ### Development
 
-Build and start the development containers:
+Build and start the containers:
 
 ```bash
 docker compose up -d --build
 ```
 
-Create the database tables:
+Load the historical tweet data:
 
 ```bash
-docker compose exec web python manage.py create_db
-```
-
-Once the containers are running, open the app at:
-
-`http://localhost:1136`
-
-To upload an image, go to:
-
-`http://localhost:1136/upload`
-
-Uploaded images can be viewed at:
-
-`http://localhost:1136/media/<filename>`
-
-Static files can be viewed at:
-
-`http://localhost:1136/static/<filename>`
-
-To stop the development containers:
-
-```bash
-docker compose down
+bash load_data.sh dev
 ```
 
 ### Production
 
-Build and start the production services:
+Build and start the production containers:
 
 ```bash
 docker compose -f docker-compose.prod.yml up -d --build
 ```
 
-Create the production database tables:
+Load the historical tweet data:
 
 ```bash
-docker compose -f docker-compose.prod.yml exec web python manage.py create_db
+bash load_data.sh prod
 ```
 
-To stop the production containers:
+The application is accessible at http://localhost:2588.
 
-```bash
-docker compose -f docker-compose.prod.yml down
-```
-
-## Using the Application
-
-Static files are available at:
-
-```text
-/static/<filename>
-```
-
-Images can be uploaded at:
-
-```text
-/upload
-```
-
-Uploaded images can then be viewed at:
-
-```text
-/media/<filename>
-```
-
+Docker and Docker Compose must be installed, and the required
+environment files must be configured before running the application.
+The data loading commands assume access to the source Twitter database
+and only need to be run for the initial data import.
