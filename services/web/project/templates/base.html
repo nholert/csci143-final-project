@@ -52,16 +52,7 @@
 
         {% if session.get('user_id') %}
             <span>Logged in as @{{ session.username }}</span>
-            <a href="{{ url_for('logout') }}">Logout</a>
-        {% else %}
-            <a href="{{ url_for('login') }}">Login</a>
-        {% endif %}
-    </nav>
-    <nav>
-        <a href="{{ url_for('home') }}">Home</a>
-
-        {% if session.get('user_id') %}
-            <span>Logged in as @{{ session.username }}</span>
+            <a href="{{ url_for('create_message') }}">Create Message</a>
             <a href="{{ url_for('logout') }}">Logout</a>
         {% else %}
             <a href="{{ url_for('login') }}">Login</a>

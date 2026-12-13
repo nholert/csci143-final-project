@@ -186,3 +186,35 @@ def create_account():
                 return redirect(url_for("login"))
 
     return render_template("create_account.html", error=error)
+
+
+@app.route("/create_message", methods=["GET", "POST"])
+def create_message():
+    if "user_id" not in session:
+        return redirect(url_for("login"))
+
+    error = None
+
+    if request.method == "POST":
+        message = request.form.get("message", "")
+
+        if not message.strip():
+            error = "Message cannot be empty."
+
+        else:
+            db.session.execute(
+                text("""
+                    INSERT INTO tweets (id_users, text)
+                    VALUES (:user_id, :message)
+                """),
+                {
+                    "user_id": session["user_id"],
+                    "message": message
+                }
+            )
+
+            db.session.commit()
+
+            return redirect(url_for("home"))
+
+    return render_template("create_message.html", error=error)

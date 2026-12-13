@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+
+{% block title %}Create Message | Twitter Clone{% endblock %}
+
+{% block content %}
+
+<h1>Create Message</h1>
+
+{% if error %}
+    <p style="color: red;">{{ error }}</p>
+{% endif %}
+
+<form method="POST" action="{{ url_for('create_message') }}">
+
+    <label for="message">What's happening?</label>
+
+    <br><br>
+
+    <textarea id="message"
+              name="message"
+              rows="6"
+              style="width: 100%; box-sizing: border-box;"
+              required></textarea>
+
+    <br><br>
+
+    <button type="submit">Post Message</button>
+
+</form>
+
+{% endblock %}
