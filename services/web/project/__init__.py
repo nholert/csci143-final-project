@@ -1,13 +1,8 @@
-import os
+from datetime import datetime
 
-from flask import (
-    Flask,
-    jsonify,
-    send_from_directory,
-    request,
-)
+from flask import Flask, render_template, request, abort
 from flask_sqlalchemy import SQLAlchemy
-from werkzeug.utils import secure_filename
+from sqlalchemy import text
 
 
 app = Flask(__name__)
@@ -15,42 +10,73 @@ app.config.from_object("project.config.Config")
 db = SQLAlchemy(app)
 
 
-class User(db.Model):
-    __tablename__ = "users"
-
-    id = db.Column(db.Integer, primary_key=True)
-    email = db.Column(db.String(128), unique=True, nullable=False)
-    active = db.Column(db.Boolean(), default=True, nullable=False)
-
-    def __init__(self, email):
-        self.email = email
-
-
 @app.route("/")
-def hello_world():
-    return jsonify(hello="world")
+def home():
+    direction = request.args.get("direction")
+    params = {"limit": 21}
 
-
-@app.route("/static/<path:filename>")
-def staticfiles(filename):
-    return send_from_directory(app.config["STATIC_FOLDER"], filename)
-
-
-@app.route("/media/<path:filename>")
-def mediafiles(filename):
-    return send_from_directory(app.config["MEDIA_FOLDER"], filename)
-
-
-@app.route("/upload", methods=["GET", "POST"])
-def upload_file():
-    if request.method == "POST":
-        file = request.files["file"]
-        filename = secure_filename(file.filename)
-        file.save(os.path.join(app.config["MEDIA_FOLDER"], filename))
-    return """
-    <!doctype html>
-    <title>upload new File</title>
-    <form action="" method=post enctype=multipart/form-data>
-      <p><input type=file name=file><input type=submit value=Upload>
-    </form>
+    query = """
+        SELECT
+            t.id_tweets,
+            u.screen_name,
+            t.created_at,
+            t.text
+        FROM tweets t
+        JOIN users u ON t.id_users = u.id_users
     """
+
+    if direction is not None:
+        try:
+            params["ts"] = datetime.fromisoformat(
+                request.args["ts"]
+            )
+            params["tid"] = int(request.args["tid"])
+
+            if params["ts"].tzinfo is None:
+                abort(400)
+
+            if not 0 < params["tid"] <= 9223372036854775807:
+                abort(400)
+
+        except (ValueError, KeyError, OverflowError):
+            abort(400)
+
+    if direction == "older":
+        query += """
+            WHERE (t.created_at, t.id_tweets) < (:ts, :tid)
+            ORDER BY t.created_at DESC, t.id_tweets DESC
+        """
+    elif direction == "newer":
+        query += """
+            WHERE (t.created_at, t.id_tweets) > (:ts, :tid)
+            ORDER BY t.created_at ASC, t.id_tweets ASC
+        """
+    elif direction is None:
+        query += """
+            ORDER BY t.created_at DESC, t.id_tweets DESC
+        """
+    else:
+        abort(400)
+
+    query += " LIMIT :limit"
+
+    rows = db.session.execute(
+        text(query), params
+    ).mappings().all()
+
+    tweets = rows[:20]
+
+    if direction == "newer":
+        tweets.reverse()
+        has_newer = len(rows) > 20
+        has_older = True
+    else:
+        has_newer = direction == "older"
+        has_older = len(rows) > 20
+
+    return render_template(
+        "home.html",
+        tweets=tweets,
+        has_newer=has_newer,
+        has_older=has_older
+    )

@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+
+{% block title %}Home | Twitter Clone{% endblock %}
+
+{% block content %}
+
+<h1>Latest Tweets</h1>
+
+{% for tweet in tweets %}
+
+<div class="tweet">
+    <strong>@{{ tweet.screen_name }}</strong>
+
+    <p class="timestamp">
+        {{ tweet.created_at.strftime('%Y-%m-%d %H:%M:%S %Z') }}
+    </p>
+
+    <p>{{ tweet.text }}</p>
+</div>
+
+{% else %}
+<p>No tweets to display.</p>
+{% endfor %}
+
+<div class="pagination">
+
+    {% if tweets and has_newer %}
+        <a href="{{ url_for('home',
+            direction='newer',
+            ts=tweets[0].created_at.isoformat(),
+            tid=tweets[0].id_tweets) }}">
+            &larr; Newer tweets
+        </a>
+    {% endif %}
+
+    {% if tweets and has_older %}
+        <a href="{{ url_for('home',
+            direction='older',
+            ts=tweets[-1].created_at.isoformat(),
+            tid=tweets[-1].id_tweets) }}">
+            Older tweets &rarr;
+        </a>
+    {% endif %}
+
+</div>
+
+{% endblock %}
