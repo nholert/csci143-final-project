@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+
+{% block title %}Search | Twitter Clone{% endblock %}
+
+{% block content %}
+
+<h1>Search Tweets</h1>
+
+<form method="GET" action="{{ url_for('search') }}">
+    <input type="text"
+           name="q"
+           value="{{ q }}"
+           placeholder="Search tweets..."
+           required>
+
+    <button type="submit">Search</button>
+</form>
+
+<br>
+
+{% if q %}
+    <h3>Results for "{{ q }}"</h3>
+
+    {% for tweet in tweets %}
+
+        <div class="tweet">
+            <strong>@{{ tweet.screen_name }}</strong>
+
+            <p class="timestamp">
+                {{ tweet.created_at.strftime('%Y-%m-%d %H:%M:%S %Z') }}
+            </p>
+
+            <p>{{ tweet.highlighted }}</p>
+        </div>
+
+    {% else %}
+        <p>No matching tweets found.</p>
+    {% endfor %}
+
+    <div class="pagination">
+
+        {% if page > 1 %}
+            <a href="{{ url_for('search', q=q, page=page-1) }}">
+                &larr; Previous
+            </a>
+        {% endif %}
+
+        {% if has_next %}
+            <a href="{{ url_for('search', q=q, page=page+1) }}">
+                Next &rarr;
+            </a>
+        {% endif %}
+
+    </div>
+
+{% endif %}
+
+{% endblock %}

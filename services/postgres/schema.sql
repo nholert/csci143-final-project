@@ -27,3 +27,13 @@ CREATE INDEX tweets_id_users_idx
 ON tweets (id_users);
 
 COMMIT;
+
+
+-- For Task 6: Full-text search
+CREATE EXTENSION IF NOT EXISTS rum;
+
+CREATE INDEX IF NOT EXISTS tweets_text_rum_idx
+ON tweets
+USING rum (
+    to_tsvector('english', text) rum_tsvector_ops
+);

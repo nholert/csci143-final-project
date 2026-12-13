@@ -1,6 +1,8 @@
 import os
 from datetime import datetime
 
+import secrets
+from markupsafe import Markup, escape
 from flask import (
     Flask, render_template, request, abort,
     session, redirect, url_for
@@ -218,3 +220,93 @@ def create_message():
             return redirect(url_for("home"))
 
     return render_template("create_message.html", error=error)
+
+
+@app.route("/search")
+def search():
+    q = request.args.get("q", "").strip()
+    page = request.args.get("page", 1, type=int)
+    page = max(1, min(page, 1000000))
+
+    tweets = []
+    has_next = False
+
+    if q:
+        offset = (page - 1) * 20
+
+        token = secrets.token_hex(16)
+        start = "__START_" + token + "__"
+        stop = "__STOP_" + token + "__"
+
+        options = (
+            f"StartSel={start},"
+            f"StopSel={stop},HighlightAll=true"
+        )
+
+        query = text("""
+            WITH candidates AS MATERIALIZED (
+                SELECT
+                    id_tweets,
+                    id_users,
+                    created_at,
+                    text,
+                    to_tsvector('english', text)
+                    <=> plainto_tsquery('english', :q)
+                    AS distance
+                FROM tweets
+                WHERE to_tsvector('english', text)
+                      @@ plainto_tsquery('english', :q)
+                ORDER BY distance
+                FETCH FIRST (:fetch_count) ROWS WITH TIES
+            ),
+            results AS MATERIALIZED (
+                SELECT *
+                FROM candidates
+                ORDER BY distance, id_tweets DESC
+                LIMIT 21 OFFSET :offset
+            )
+            SELECT
+                r.id_tweets,
+                u.screen_name,
+                r.created_at,
+                r.distance,
+                ts_headline(
+                    'english',
+                    r.text,
+                    plainto_tsquery('english', :q),
+                    :options
+                ) AS headline
+            FROM results r
+            JOIN users u ON r.id_users = u.id_users
+            ORDER BY r.distance, r.id_tweets DESC
+        """)
+
+        rows = db.session.execute(
+            query,
+            {
+                "q": q,
+                "offset": offset,
+                "fetch_count": offset + 21,
+                "options": options
+            }
+        ).mappings().all()
+
+        has_next = len(rows) > 20
+
+        for row in rows[:20]:
+            tweet = dict(row)
+
+            highlighted = str(escape(row["headline"]))
+            highlighted = highlighted.replace(start, "<mark>")
+            highlighted = highlighted.replace(stop, "</mark>")
+
+            tweet["highlighted"] = Markup(highlighted)
+            tweets.append(tweet)
+
+    return render_template(
+        "search.html",
+        q=q,
+        tweets=tweets,
+        page=page,
+        has_next=has_next
+    )
