@@ -38,7 +38,3 @@ bash load_data.sh prod
 
 The application is accessible at http://localhost:2588.
 
-Docker and Docker Compose must be installed, and the required
-environment files must be configured before running the application.
-The data loading commands assume access to the source Twitter database
-and only need to be run for the initial data import.
